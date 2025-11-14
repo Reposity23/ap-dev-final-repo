@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
 import '../models/user.dart';
 import '../models/order.dart';
+import '../models/toy.dart';
 import '../services/auth_service.dart';
 import '../services/websocket_service.dart';
 import '../services/order_service.dart';
@@ -15,6 +16,7 @@ class AppProvider extends ChangeNotifier {
 
   User? _currentUser;
   List<Order> _orders = [];
+  List<Order> _toPayItems = [];
   bool _isLoading = false;
   String? _errorMessage;
   bool _isLoggedIn = false;
@@ -25,6 +27,7 @@ class AppProvider extends ChangeNotifier {
   Set<String> get likedToyIds => _likedToyIds;
   List<String> get recentlyViewedIds => _recentlyViewedIds;
   List<Order> get buyAgainOrders => _orders.where((o) => o.status == 'COMPLETED').toList();
+  List<Order> get toPayItems => _toPayItems;
 
   Function(String title, String body)? onNotification;
   Function(Order order)? onOrderDelivered;
@@ -50,9 +53,9 @@ class AppProvider extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('token');
     if (token != null) {
-      _isLoggedIn = true;
       _currentUser = await _authService.getCurrentUser();
       if (_currentUser != null) {
+        _isLoggedIn = true;
         _connectWebSocket();
         await loadOrders();
       }
@@ -157,7 +160,7 @@ class AppProvider extends ChangeNotifier {
       category: category,
       rfidUid: rfidUid,
       assignedPerson: assignedPerson,
-      department: currentUser!.department,
+      department: currentUser!.department ?? '',
       totalAmount: totalAmount,
       token: _currentUser!.token!,
     );
@@ -174,6 +177,46 @@ class AppProvider extends ChangeNotifier {
 
     _setLoading(false);
     return false;
+  }
+
+  void addToToPay(Toy toy, String assignedPerson) {
+    if (_currentUser == null) return;
+    final order = Order(
+      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      toyId: toy.id,
+      toyName: toy.name,
+      category: toy.category,
+      rfidUid: toy.rfidUid,
+      assignedPerson: assignedPerson,
+      department: _currentUser!.department ?? '',
+      totalAmount: toy.price,
+      status: 'PENDING_PAYMENT',
+      createdAt: DateTime.now(),
+    );
+    _toPayItems.add(order);
+    notifyListeners();
+  }
+
+  void removeFromToPay(Order order) {
+    _toPayItems.remove(order);
+    notifyListeners();
+  }
+
+  Future<bool> checkoutOrder(Order order) async {
+    final success = await createOrder(
+      toyId: order.toyId,
+      toyName: order.toyName,
+      category: order.category,
+      rfidUid: order.rfidUid,
+      assignedPerson: order.assignedPerson,
+      totalAmount: order.totalAmount,
+    );
+
+    if (success) {
+      removeFromToPay(order);
+    }
+
+    return success;
   }
 
   Future<void> updateUserEmail(String newEmail) async {

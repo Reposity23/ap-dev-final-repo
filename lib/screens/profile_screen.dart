@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
 import 'my_orders_screen.dart';
 import 'my_likes_screen.dart';
+import 'to_pay_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({Key? key}) : super(key: key);
@@ -290,11 +291,19 @@ class PurchaseStatusIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => const MyOrdersScreen(),
-          ),
-        );
+        if (label == 'To Pay') {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => const ToPayScreen(),
+            ),
+          );
+        } else {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => MyOrdersScreen(initialTab: label),
+            ),
+          );
+        }
       },
       child: Stack(
         clipBehavior: Clip.none,

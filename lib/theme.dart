@@ -7,10 +7,16 @@ class AppTheme {
       seedColor: const Color(0xFFE63946),
       primary: const Color(0xFFE63946),
       secondary: const Color(0xFF457B9D),
-      background: Colors.grey[100]!,
+      background: Colors.white,
+      surface: Colors.white,
+      onPrimary: Colors.white,
+      onSecondary: Colors.white,
+      onBackground: const Color(0xFF1D3557),
+      onSurface: const Color(0xFF1D3557),
+      onError: Colors.white,
       error: const Color(0xFFE63946),
     ),
-    scaffoldBackgroundColor: Colors.grey[100],
+    scaffoldBackgroundColor: Colors.white,
     appBarTheme: const AppBarTheme(
       color: Colors.white,
       elevation: 1,
@@ -29,6 +35,7 @@ class AppTheme {
     cardTheme: CardThemeData(
       elevation: 2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      color: Colors.grey[50],
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(

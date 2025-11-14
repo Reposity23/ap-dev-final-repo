@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'providers/app_provider.dart';
 import 'providers/notification_provider.dart';
 import 'screens/login_screen.dart';
@@ -9,6 +10,7 @@ import 'services/notification_service.dart'; // Import the new service
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Hive.initFlutter();
   
   final appProvider = AppProvider();
   await appProvider.init();

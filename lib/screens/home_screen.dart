@@ -102,8 +102,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Confirm Purchase'),
-        content: Text('Do you want to buy the ${toy.name} for ${NumberFormat.currency(symbol: '₱').format(toy.price)}?'),
+        title: const Text('Add to Cart'),
+        content: Text('Do you want to add the ${toy.name} to your cart?'),
         actions: [
           TextButton(
             child: const Text('Cancel'),
@@ -114,20 +114,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               backgroundColor: Theme.of(context).primaryColor,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
-            child: const Text('Confirm', style: TextStyle(color: Colors.white)),
+            child: const Text('Add to Cart', style: TextStyle(color: Colors.white)),
             onPressed: () {
               final provider = Provider.of<AppProvider>(context, listen: false);
-              provider.createOrder(
-                toyId: toy.id,
-                toyName: toy.name,
-                category: toy.category,
-                rfidUid: toy.rfidUid,
-                assignedPerson: _getAssignedPerson(toy.category),
-                totalAmount: toy.price,
-              );
+              provider.addToToPay(toy, _getAssignedPerson(toy.category));
               Navigator.of(ctx).pop();
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Order placed successfully!'), backgroundColor: Colors.green),
+                const SnackBar(content: Text('Added to cart!'), backgroundColor: Colors.green),
               );
             },
           ),
